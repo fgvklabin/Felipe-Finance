@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cartola de investimentos</title>
+<meta name="claude:search" content="Jogo de fantasy no estilo cartola em que você escala uma carteira de investimentos por posição: renda fixa no gol, FIIs e internacional na defesa, ações no meio e cripto no ataque. A cada rodada o mercado é simulado, os ativos pontuam pelo retorno do mês, os preços valorizam ou caem e você disputa uma liga contra cinco rivais com estratégias diferentes. Visual claro, campo escuro com as posições e mercado de ativos ao lado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--sl:light-dark(#5b6670,#9aa5af);--ln:light-dark(#e3e7eb,#2a3138);--soft:light-dark(#f4f6f8,#171c21);--y:#ffd84a;--up:light-dark(#0b7a3b,#4ade80);--dn:light-dark(#c0261c,#ff7a6e);--field:light-dark(#101418,#1a2027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--ln)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--sl);font-size:14px;margin:4px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--ln)}
+.st{padding:14px 16px 16px;border-inline-start:1px solid var(--ln)}
+.st:first-child{border:0;padding-inline-start:0}
+.st b{display:block;font-size:clamp(22px,3.2vw,32px);font-weight:800;line-height:1.1;letter-spacing:-.01em}
+.st span{font-size:13px;color:var(--sl)}
+.st.key{background:var(--y);color:#101418;padding-inline-start:16px}
+.st.key span{color:#3b3a2a}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.st:nth-child(3){border:0;padding-inline-start:0}}
+button,select{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);font-weight:700;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.pri:hover{opacity:.9}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid #2b7bff;outline-offset:2px}
+main .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;padding-block:24px}
+@media(max-width:900px){main .grid{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:22px;line-height:1.15;margin:0 0 4px;font-weight:800}
+.hint{font-size:14px;color:var(--sl);margin:0 0 14px}
+.field{background:var(--field);border-radius:18px;padding:18px;position:relative;overflow:hidden;color:#eef1f4}
+.pitch{position:absolute;inset:14px;border:2px solid #ffffff1c;border-radius:10px;pointer-events:none}
+.pitch::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px solid #ffffff1c}
+.pitch::after{content:"";position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px;border:2px solid #ffffff1c;border-radius:50%}
+.box{position:absolute;left:30%;right:30%;height:12%;border:2px solid #ffffff1c}
+.box.t{top:-2px;border-top:0}.box.b{bottom:-2px;border-bottom:0}
+.slots{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:14px 10px;padding:12px 4px}
+.slot{background:#ffffff0f;border:1.5px dashed #ffffff40;border-radius:14px;padding:10px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;color:inherit;font:inherit;position:relative}
+.slot:hover{background:#ffffff1a}
+.slot.f{border:1.5px solid #ffffff2a;background:#ffffff14;cursor:default}
+.slot.cap{border-color:var(--y);box-shadow:0 0 0 2px var(--y) inset}
+.slot .pos{font-size:12px;color:#aab4bd}
+.slot .tk{font-size:19px;font-weight:800;line-height:1.15}
+.slot .nm{font-size:12px;color:#c9d1d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.slot .pr{font-size:13px;margin-top:2px}
+.slot .acts{display:flex;gap:6px;margin-top:8px}
+.slot .acts button{min-height:32px;min-width:44px;padding:0 8px;border-radius:8px;border:1px solid #ffffff38;background:transparent;color:#eef1f4;font-size:12px;font-weight:700;cursor:pointer}
+.slot .acts button:hover{background:#ffffff1f}
+.slot .acts button.on{background:var(--y);color:#101418;border-color:var(--y)}
+.badge{position:absolute;top:-9px;right:-6px;background:var(--y);color:#101418;font-weight:800;font-size:12px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+.plus{font-size:26px;line-height:1;color:#ffffff80}
+.s0{grid-area:1/2}.s1{grid-area:2/1}.s2{grid-area:2/3}.s3{grid-area:3/1}.s4{grid-area:3/3}.s5{grid-area:4/2}
+.bud{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:14px;font-size:14px}
+.bar{height:8px;background:var(--ln);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:9px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.tabs button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--bg);font-weight:600;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px}
+select{min-height:40px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);padding:0 10px;font-size:16px}
+.mk{border-top:1px solid var(--ln)}
+.it{display:grid;grid-template-columns:minmax(0,2.4fr) repeat(3,minmax(0,1fr)) 104px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
+.it .t b{font-weight:800}.it .t small{display:block;color:var(--sl);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .n{font-variant-numeric:tabular-nums;font-size:15px}
+.it .n small{display:block;color:var(--sl);font-size:12px}
+.it .btn{min-height:40px;padding:0 10px;font-size:14px;width:100%}
+.it.hd{font-size:12px;color:var(--sl);padding:8px 0}
+.risk{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--sl);margin-inline-start:6px;font-weight:600}
+.up{color:var(--up)}.dn{color:var(--dn)}
+@media(max-width:560px){.it{grid-template-columns:minmax(0,1fr) auto auto 92px}.it .c3{display:none}}
+section.band{border-top:1px solid var(--ln);padding-block:26px}
+.three{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.three{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:start;padding:9px 6px;border-bottom:1px solid var(--ln);font-size:15px}
+th{font-size:12px;color:var(--sl);font-weight:600}
+td.r,th.r{text-align:end}
+tr.me td{font-weight:800}
+tr.me td:first-child{box-shadow:inset 4px 0 var(--y)}
+.hrow{display:grid;grid-template-columns:34px minmax(0,1fr) 56px;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.track{position:relative;height:16px}
+.track::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--ln)}
+.track i{position:absolute;top:0;height:100%;border-radius:3px}
+.empty{color:var(--sl);font-size:14px;padding:12px 0}
+.res{background:var(--soft);border-radius:14px;padding:16px}
+.big{font-size:40px;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.banner{background:var(--y);color:#101418;border-radius:14px;padding:16px 18px;margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.banner b{font-size:20px}
+.banner .btn{background:#101418;color:#fff;border-color:#101418}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;font-size:15px}
+.rules h3{font-size:16px;margin:0 0 4px}
+.rules p{margin:0;color:var(--sl)}
+@media(max-width:800px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+footer{font-size:13px;color:var(--sl);padding:18px 0 40px;border-top:1px solid var(--ln)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="w top">
+    <div>
+      <h1>Cartola de investimentos</h1>
+      <p class="sub">Escale sua carteira, feche a rodada e veja quem rende mais na liga. 12 rodadas, uma por mês.</p>
+    </div>
+    <div class="row" style="margin:0">
+      <button class="btn" id="reset">Nova temporada</button>
+    </div>
+  </div>
+  <div class="w stats" id="stats"></div>
+</header>
+
+<main>
+  <div class="w grid">
+    <div>
+      <h2>Sua escalação</h2>
+      <p class="hint">Toque numa posição vazia para filtrar o mercado. O capitão pontua em dobro, para cima e para baixo.</p>
+      <div class="field">
+        <div class="pitch"><div class="box t"></div><div class="box b"></div></div>
+        <div class="slots" id="slots"></div>
+      </div>
+      <div class="bud" id="bud"></div>
+      <div class="row">
+        <button class="btn pri" id="play">Fechar rodada</button>
+        <button class="btn" id="auto">Completar time</button>
+        <button class="btn" id="undo">Desfazer</button>
+      </div>
+      <div id="banner"></div>
+    </div>
+    <div>
+      <div class="mhead">
+        <div><h2>Mercado</h2><p class="hint" id="mhint">Preços em cartoletas (C$). Pontos = retorno do ativo no mês, em %.</p></div>
+        <label style="font-size:13px;color:var(--sl)">Ordenar&nbsp;
+          <select id="sort">
+            <option value="p">Maior preço</option>
+            <option value="m">Melhor média</option>
+            <option value="u">Última rodada</option>
+            <option value="v">Menor risco</option>
+          </select>
+        </label>
+      </div>
+      <div class="tabs" id="tabs"></div>
+      <div class="mk" id="market"></div>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="w three">
+      <div>
+        <h2>Liga</h2>
+        <p class="hint">Você contra cinco rivais, cada um com uma estratégia.</p>
+        <table><thead><tr><th>#</th><th>Jogador</th><th class="r">Rodada</th><th class="r">Total</th></tr></thead><tbody id="league"></tbody></table>
+      </div>
+      <div>
+        <h2>Última rodada</h2>
+        <p class="hint" id="rhint">Feche a primeira rodada para ver o resultado.</p>
+        <div id="result"></div>
+      </div>
+      <div>
+        <h2>Seus pontos por rodada</h2>
+        <p class="hint">Verde rendeu, vermelho perdeu.</p>
+        <div id="hist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="w">
+      <h2 style="margin-bottom:14px">Como funciona</h2>
+      <div class="rules">
+        <div><h3>Escale 6 posições</h3><p>Renda fixa no gol, FII e internacional na defesa, duas ações no meio e cripto no ataque.</p></div>
+        <div><h3>Pontue pelo retorno</h3><p>Cada ponto é 1% de retorno no mês. Capitão dobra o resultado, inclusive se cair.</p></div>
+        <div><h3>Valorize o patrimônio</h3><p>Os preços sobem e caem com o desempenho. Venda na alta e compre na baixa para escalar melhor.</p></div>
+        <div><h3>Risco tem preço</h3><p>Cripto e small caps oscilam muito. Renda fixa quase não perde, mas raramente vence a rodada.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="w">Jogo educativo. Preços e retornos são simulados a cada rodada e não representam cotações reais nem recomendação de investimento. Seu progresso fica salvo neste navegador.</div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const CL={rf:'Renda fixa',fii:'FII',intl:'Internacional',acao:'Ações',cripto:'Cripto'};
+const A=[
+['SELIC','Tesouro Selic 2029','rf',0,.15,.9,7],
+['CDB110','CDB 110% do CDI','rf',0,.1,1,8],
+['LCI95','LCI 95% do CDI','rf',0,.08,.85,6.5],
+['IPCA35','Tesouro IPCA+ 2035','rf',.25,2.4,.95,9],
+['PRE29','Tesouro Prefixado 2029','rf',.2,1.8,.95,8.5],
+['HGLG11','Fundo de galpões logísticos','fii',.3,3,.9,13],
+['MXRF11','Fundo de recebíveis','fii',.3,2.6,1,10],
+['KNRI11','Fundo de renda imobiliária','fii',.3,2.8,.8,12],
+['XPML11','Fundo de shoppings','fii',.4,3.4,.9,12.5],
+['VISC11','Fundo de shoppings II','fii',.4,3.6,.85,11],
+['PETR4','Petrobras PN','acao',1.2,8,1,18],
+['VALE3','Vale ON','acao',1.1,7.5,.7,19],
+['ITUB4','Itaú Unibanco PN','acao',.9,5.5,1.1,20],
+['BBAS3','Banco do Brasil ON','acao',1,6.5,.9,16],
+['WEGE3','WEG ON','acao',.8,6.5,1.2,21],
+['MGLU3','Magazine Luiza ON','acao',1.6,15,-.2,9],
+['ABEV3','Ambev ON','acao',.6,4.5,.4,14],
+['PRIO3','PRIO ON','acao',1.3,10,1.4,17],
+['RENT3','Localiza ON','acao',1.3,9,.8,15],
+['IVVB11','ETF S&P 500','intl',.35,4.2,1.1,18],
+['NASD11','ETF Nasdaq 100','intl',.45,5.8,1.3,19],
+['DOLAR','Dólar comercial','intl',-.45,3.4,.3,13],
+['GOLD11','ETF de ouro','intl',-.2,4,.6,14],
+['EURO','Euro','intl',-.35,3,.2,11],
+['BTC','Bitcoin','cripto',.8,14,2,24],
+['ETH','Ethereum','cripto',1,17,1.5,20],
+['SOL','Solana','cripto',1.2,24,1.6,16],
+['HASH11','ETF cesta cripto','cripto',.9,15,1.6,18]];
+const SL=[['cripto','Atacante'],['acao','Meia'],['acao','Meia'],['intl','Lateral'],['fii','Zagueiro'],['rf','Goleiro']];
+const BOTS=[['Ana','conservadora'],['Bruno','arrojado'],['Carla','momentum'],['Diego','pela média'],['Eva','no chute']];
+const N=12, KEY='cartola-invest-v1';
+const $=id=>document.getElementById(id);
+const f2=n=>(Math.round(n*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sg=n=>(n>0?'+':'')+f2(n);
+const cls=n=>n>0?'up':n<0?'dn':'';
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const g=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const risk=i=>A[i][4]<1?'baixo':A[i][4]<6?'médio':'alto';
+const fresh=()=>({r:1,cash:100,team:Array(6).fill(-1),cap:-1,a:A.map(x=>({p:x[6],h:[]})),me:[],bots:BOTS.map(b=>({n:b[0],s:b[1],h:[]})),last:null,undo:[]});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.a||S.a.length!==A.length)S=fresh();
+let F='all',SORT='p';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const mean=i=>S.a[i].h.length?avg(S.a[i].h):A[i][5];
+const lastR=i=>S.a[i].h.length?S.a[i].h[S.a[i].h.length-1]:null;
+const value=()=>S.team.reduce((s,i)=>s+(i>=0?S.a[i].p:0),0);
+const over=()=>S.r>N;
+const total=a=>a.reduce((s,x)=>s+x,0);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+function snap(){S.undo.push(JSON.stringify({cash:S.cash,team:S.team,cap:S.cap}));if(S.undo.length>40)S.undo.shift()}
+function buy(i){
+  if(over())return;
+  const s=S.team.findIndex((t,k)=>t<0&&SL[k][0]===A[i][2]);
+  if(s<0)return toast('Posição de '+CL[A[i][2]]+' já ocupada');
+  if(S.cash<S.a[i].p-1e-9)return toast('Saldo insuficiente');
+  snap();S.cash-=S.a[i].p;S.team[s]=i;save();render();toast(A[i][0]+' escalado');
+}
+function sell(s){if(over())return;snap();S.cash+=S.a[S.team[s]].p;if(S.cap===s)S.cap=-1;S.team[s]=-1;save();render()}
+function cap(s){if(over())return;snap();S.cap=S.cap===s?-1:s;save();render()}
+function auto(){
+  if(over())return;snap();let n=0;
+  SL.forEach(([k],s)=>{
+    if(S.team[s]>=0)return;
+    const left=SL.filter((x,j)=>j>s&&S.team[j]<0).length;
+    const c=A.map((x,i)=>i).filter(i=>A[i][2]===k&&!S.team.includes(i)&&S.a[i].p<=S.cash-left*6)
+      .sort((a,b)=>mean(b)-mean(a));
+    if(c.length){S.cash-=S.a[c[0]].p;S.team[s]=c[0];n++}
+  });
+  if(S.cap<0){let b=-1,bv=-1e9;S.team.forEach((i,s)=>{if(i>=0&&mean(i)>bv){bv=mean(i);b=s}});S.cap=b}
+  save();render();toast(n?n+' posição(ões) preenchida(s)':'Nada para completar');
+}
+function score(st,i){
+  const x=A[i],m=mean(i),l=lastR(i);
+  if(st==='conservadora')return -x[4]+m*.2;
+  if(st==='arrojado')return x[4]*.25+m;
+  if(st==='momentum')return (l??m)+Math.random()*.01;
+  if(st==='pela média')return m;
+  return Math.random();
+}
+function play(){
+  if(over())return;
+  const picks=S.bots.map(b=>{
+    const p=[];SL.forEach(([k])=>{let bi=-1,bv=-1e9;A.forEach((x,i)=>{if(x[2]===k&&!p.includes(i)){const v=score(b.s,i);if(v>bv){bv=v;bi=i}}});p.push(bi)});
+    let c=0,cv=-1e9;p.forEach((i,s)=>{const v=b.s==='conservadora'?mean(i):score(b.s,i);if(v>cv){cv=v;c=s}});
+    return {p,c};
+  });
+  const m=.6+4.5*g();
+  const R=A.map(x=>Math.round((x[5]+x[3]*(m-.6)+x[4]*(x[3]?.8:1)*g())*100)/100);
+  const rows=S.team.map((i,s)=>i<0?null:{s,i,r:R[i],pts:R[i]*(S.cap===s?2:1),c:S.cap===s,p0:S.a[i].p});
+  const pts=Math.round(rows.reduce((t,x)=>t+(x?x.pts:0),0)*100)/100;
+  S.bots.forEach((b,k)=>{const {p,c}=picks[k];b.h.push(Math.round(p.reduce((t,i,s)=>t+R[i]*(s===c?2:1),0)*100)/100)});
+  A.forEach((x,i)=>{const a=S.a[i];a.h.push(R[i]);a.p=Math.max(2,Math.round(a.p*(1+R[i]*2/100)*100)/100)});
+  rows.forEach(x=>{if(x)x.p1=S.a[x.i].p});
+  S.me.push(pts);S.last={r:S.r,m:Math.round(m*100)/100,rows,pts};S.r++;S.undo=[];
+  save();render();toast('Rodada '+S.last.r+': '+sg(pts)+' pts');
+}
+function players(){
+  const p=[{n:'Você',s:'',t:total(S.me),l:S.me.length?S.me[S.me.length-1]:null,me:1}].concat(S.bots.map(b=>({n:b.n,s:b.s,t:total(b.h),l:b.h.length?b.h[b.h.length-1]:null})));
+  return p.sort((a,b)=>b.t-a.t);
+}
+function render(){
+  const pl=players(),pos=pl.findIndex(p=>p.me)+1,pat=S.cash+value();
+  $('stats').innerHTML=[
+    ['Rodada',over()?'Fim':Math.min(S.r,N)+' de '+N],
+    ['Patrimônio','C$ '+f2(pat),1],
+    ['Pontos na temporada',f2(total(S.me))],
+    ['Posição na liga',S.me.length?pos+'º de '+pl.length:'—']
+  ].map(([l,v,k])=>`<div class="st${k?' key':''}"><span>${l}</span><b>${v}</b></div>`).join('');
+  $('slots').innerHTML=SL.map(([k,pn],s)=>{
+    const i=S.team[s];
+    if(i<0)return `<button class="slot s${s}" data-f="${k}"><span class="plus">+</span><span class="pos">${pn}</span><span class="tk" style="font-size:15px">${CL[k]}</span></button>`;
+    const l=lastR(i);
+    return `<div class="slot f s${s}${S.cap===s?' cap':''}">${S.cap===s?'<span class="badge">C</span>':''}<span class="pos">${pn}</span><span class="tk">${A[i][0]}</span><span class="nm">${A[i][1]}</span><span class="pr">C$ ${f2(S.a[i].p)}${l!==null?` · <span style="color:${l>=0?'#4ade80':'#ff7a6e'}">${sg(l)}</span>`:''}</span><span class="acts"><button data-c="${s}" class="${S.cap===s?'on':''}" aria-label="Capitão">C</button><button data-s="${s}" aria-label="Vender ${A[i][0]}">Vender</button></span></div>`;
+  }).join('');
+  const v=value(),used=pat?v/pat*100:0;
+  $('bud').innerHTML=`<div style="flex:1 1 100%"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><span>Em campo <b>C$ ${f2(v)}</b></span><span>Saldo <b>C$ ${f2(S.cash)}</b></span></div><div class="bar"><i style="width:${Math.min(100,used)}%"></i></div></div>`;
+  $('play').disabled=over();$('auto').disabled=over()||!S.team.includes(-1);$('undo').disabled=!S.undo.length;
+  $('play').textContent=over()?'Temporada encerrada':'Fechar rodada '+S.r;
+  if(over()){const w=pl[0];$('banner').innerHTML=`<div class="banner"><div><b>${w.me?'Você é campeão da liga!':w.n+' venceu a temporada'}</b><div style="font-size:14px">Você terminou em ${pos}º com ${f2(total(S.me))} pts e patrimônio de C$ ${f2(pat)}.</div></div><button class="btn" id="again">Jogar de novo</button></div>`}
+  else $('banner').innerHTML='';
+  $('tabs').innerHTML=[['all','Todos']].concat(Object.entries(CL)).map(([k,n])=>`<button data-t="${k}" class="${F===k?'on':''}">${n}</button>`).join('');
+  let L=A.map((x,i)=>i).filter(i=>F==='all'||A[i][2]===F);
+  const key={p:i=>-S.a[i].p,m:i=>-mean(i),u:i=>-(lastR(i)??-99),v:i=>A[i][4]}[SORT];
+  L.sort((a,b)=>key(a)-key(b));
+  $('market').innerHTML=`<div class="it hd"><span>Ativo</span><span>Preço</span><span>Média</span><span class="c3">Última</span><span></span></div>`+L.map(i=>{
+    const a=S.a[i],own=S.team.indexOf(i),l=lastR(i),d=a.h.length?a.p-A[i][6]:0;
+    const free=S.team.some((t,k)=>t<0&&SL[k][0]===A[i][2]);
+    const b=own>=0?`<button class="btn" data-s="${own}">Vender</button>`:`<button class="btn${free&&S.cash>=a.p?' pri':''}" data-b="${i}" ${over()||!free||S.cash<a.p?'disabled':''}>${!free?'Ocupado':S.cash<a.p?'Sem saldo':'Comprar'}</button>`;
+    return `<div class="it"><div class="t"><b>${A[i][0]}</b><span class="risk">risco ${risk(i)}</span><small>${A[i][1]} · ${CL[A[i][2]]}</small></div><div class="n">C$ ${f2(a.p)}<small class="${cls(d)}">${a.h.length?sg(d):'estreia'}</small></div><div class="n">${f2(mean(i))}<small>${a.h.length?a.h.length+' jogos':'esperada'}</small></div><div class="n c3 ${cls(l??0)}">${l===null?'—':sg(l)}</div>${b}</div>`;
+  }).join('');
+  $('league').innerHTML=pl.map((p,k)=>`<tr class="${p.me?'me':''}"><td>${k+1}</td><td>${p.n}${p.s?`<div style="font-size:12px;color:var(--sl);font-weight:500">${p.s}</div>`:''}</td><td class="r ${cls(p.l??0)}">${p.l===null?'—':sg(p.l)}</td><td class="r">${f2(p.t)}</td></tr>`).join('');
+  const r=S.last;
+  if(r){
+    $('rhint').textContent=`Rodada ${r.r} · Bolsa simulada ${sg(r.m)}% no mês`;
+    const rs=r.rows.filter(Boolean);
+    $('result').innerHTML=`<div class="res"><div class="big ${cls(r.pts)}">${sg(r.pts)} pts</div><table style="margin-top:8px"><thead><tr><th>Ativo</th><th class="r">Retorno</th><th class="r">Pts</th><th class="r">Preço</th></tr></thead><tbody>${rs.length?rs.map(x=>`<tr><td><b>${A[x.i][0]}</b>${x.c?' <span class="risk" style="background:var(--y);color:#101418">C</span>':''}</td><td class="r ${cls(x.r)}">${sg(x.r)}%</td><td class="r ${cls(x.pts)}">${sg(x.pts)}</td><td class="r">${f2(x.p1)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Time vazio nesta rodada.</td></tr>'}</tbody></table></div>`;
+  } else $('result').innerHTML='';
+  const mx=Math.max(1,...S.me.map(Math.abs));
+  $('hist').innerHTML=S.me.length?S.me.map((p,k)=>{const w=Math.abs(p)/mx*50;return `<div class="hrow"><span style="color:var(--sl)">R${k+1}</span><div class="track"><i style="${p>=0?'left:50%':'right:50%'};width:${w}%;background:var(${p>=0?'--up':'--dn'})"></i></div><span class="${cls(p)}" style="text-align:end">${sg(p)}</span></div>`}).join(''):'<div class="empty">Nenhuma rodada jogada ainda.</div>';
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const d=t.dataset;
+  if(d.b)buy(+d.b);
+  else if(d.s)sell(+d.s);
+  else if(d.c)cap(+d.c);
+  else if(d.t){F=d.t;render()}
+  else if(d.f){F=d.f;render();if(innerWidth<900)$('tabs').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+  else if(t.id==='play')play();
+  else if(t.id==='auto')auto();
+  else if(t.id==='undo'){const u=S.undo.pop();if(u){Object.assign(S,JSON.parse(u));save();render()}}
+  else if(t.id==='reset'||t.id==='again'){S=fresh();F='all';save();render();toast('Nova temporada começou')}
+});
+$('sort').addEventListener('change',e=>{SORT=e.target.value;render()});
+render();
+}
+</script>
+</body>
+</html>
